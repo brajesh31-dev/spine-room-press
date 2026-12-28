@@ -1,0 +1,2 @@
+# SEO and URLs
+The source base URL drives the project prefix, local links, per-page title/description, canonical and Open Graph identity, favicon and sitemap. Nine canonical routes include the fictional catalogue and its four detail pages. The custom 404 has no canonical and is noindex, and robots directs crawlers to sitemap. All content remains statically readable without script. No real publisher/author/client, product, price, review, rating, availability, stock, checkout or business structured data; sample content must not imply actual editions or acquisition.
