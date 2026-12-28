@@ -1,4 +1,4 @@
-import {VOLUMES,initial,select,capacity,add,remove,shift,metrics} from './model.mjs';
+import {VOLUMES,initial,select,capacity,add,remove,shift,metrics} from './model.mjs?v=992e1b4fd20c77f01b3d4418f12289a888410726927f0a8e5ae777a622673491';
 const $=s=>document.querySelector(s),menu=$('[data-menu]'),nav=$('[data-nav]');menu.hidden=false;menu.addEventListener('click',()=>{const open=menu.getAttribute('aria-expanded')!=='true';menu.setAttribute('aria-expanded',String(open));nav.dataset.open=String(open)});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&nav.dataset.open==='true'){menu.setAttribute('aria-expanded','false');nav.dataset.open='false';menu.focus()}});
 const bench=$('[data-bench]');
 if(bench){
