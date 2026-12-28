@@ -20,9 +20,18 @@ class Page(HTMLParser):
   if t=='button' and 'data-save'in a:assert 'hidden'in a and a['aria-pressed']=='false';self.buttons+=1
   assert t not in {'form','audio','video','iframe','object','embed'}
 def hashes(p):return {x.relative_to(p).as_posix():hashlib.sha256(x.read_bytes()).hexdigest() for x in p.rglob('*') if x.is_file()}
+def content_version(name):return hashlib.sha256((SITE/'assets'/name).read_bytes()).hexdigest()
+assert (SITE/'assets/style.css').read_bytes()==(ROOT/'src/style.css').read_bytes()
+assert (SITE/'assets/model.mjs').read_bytes()==(ROOT/'src/model.mjs').read_bytes()
+src=(ROOT/'src/app.mjs').read_text();assert src.count("from './model.mjs'")==1
+assert (SITE/'assets/app.mjs').read_text()==src.replace("from './model.mjs'","from './model.mjs?v="+content_version('model.mjs')+"'")
+versions={name:PREFIX+'assets/'+name+'?v='+content_version(name) for name in ('style.css','app.mjs')}
 pages=list(SITE.rglob('*.html'));assert len(pages)==10;canonical=[];links=0;buttons=0
 for f in pages:
  p=Page();p.feed(f.read_text());assert p.h1==1 and len(p.ids)==len(set(p.ids)) and set(p.refs)<=set(p.ids) and 'main'in p.ids
+ for name,expected in versions.items():
+  actual=[href for href in p.links if urlparse(href).path==PREFIX+'assets/'+name]
+  assert actual==[expected],(f,name,actual,expected)
  assert "connect-src 'none'" in p.meta['Content-Security-Policy'] and "form-action 'none'" in p.meta['Content-Security-Policy']
  if f.name=='404.html':assert p.meta['robots']=='noindex' and not p.can
  else:assert len(p.can)==1 and p.can[0].startswith(D['base']);canonical+=p.can
