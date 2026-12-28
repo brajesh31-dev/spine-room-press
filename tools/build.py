@@ -1,13 +1,22 @@
 from pathlib import Path
 from html import escape
 from urllib.parse import urlparse
-import argparse,json,shutil
+import argparse,json,hashlib
 ROOT=Path(__file__).resolve().parents[1];D=json.loads((ROOT/'src/content.json').read_text());BASE=D['base'];P=urlparse(BASE).path;STUDIES=D['studies'];E=lambda v:escape(str(v),quote=True)
 def url(r=''):return P+r
+def digest(data):return hashlib.sha256(data).hexdigest()
+def runtime_assets():
+ model=(ROOT/'src/model.mjs').read_bytes();style=(ROOT/'src/style.css').read_bytes();source=(ROOT/'src/app.mjs').read_text()
+ assert source.count("from './model.mjs'")==1
+ app=source.replace("from './model.mjs'","from './model.mjs?v="+digest(model)+"'").encode()
+ return {'model.mjs':model,'style.css':style,'app.mjs':app}
+ASSETS=runtime_assets()
+def versioned(name):return url('assets/'+name)+'?v='+digest(ASSETS[name])
+
 def img(name,alt):return f'<img src="{url("assets/"+name+".svg")}" width="1200" height="900" alt="{E(alt)}">'
 def page(r,title,desc,body,section='',missing=False):
  links=''.join(f'<a href="{url(path)}"'+(' aria-current="page"' if section==key else '')+f'>{label}</a>' for key,path,label in [('home','','Studio'),('studies','studies/','Catalogue'),('bench','bench/','Shelf bench'),('about','about/','About')]);canon='<meta name="robots" content="noindex">' if missing else f'<link rel="canonical" href="{BASE+r}"><meta property="og:url" content="{BASE+r}">'
- return f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{E(title)} — Spine Room Press</title><meta name="description" content="{E(desc)}"><meta property="og:title" content="{E(title)}"><meta property="og:description" content="{E(desc)}"><meta name="theme-color" content="#e7e6d5"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; form-action 'none'; object-src 'none'; base-uri 'none'">{canon}<link rel="stylesheet" href="{url("assets/style.css")}"><link rel="icon" href="{url("assets/favicon.svg")}"><script type="module" src="{url("assets/app.mjs")}"></script></head><body><a class="skip" href="#main">Skip to content</a><header><a class="brand" href="{url()}">Spine Room Press<small>FICTIONAL BOOK DESIGN / 01</small></a><button class="menu" data-menu hidden aria-expanded="false" aria-controls="navigation">Menu</button><nav class="nav" data-nav id="navigation" aria-label="Primary">{links}</nav></header><main id="main" class="shell">{body}</main><footer><span>Imaginary books — no actual editions, sales or authors.</span><a href="{url("privacy/")}">Privacy &amp; provenance</a></footer></body></html>'''
+ return f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{E(title)} — Spine Room Press</title><meta name="description" content="{E(desc)}"><meta property="og:title" content="{E(title)}"><meta property="og:description" content="{E(desc)}"><meta name="theme-color" content="#e7e6d5"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; form-action 'none'; object-src 'none'; base-uri 'none'">{canon}<link rel="stylesheet" href="{versioned("style.css")}"><link rel="icon" href="{url("assets/favicon.svg")}"><script type="module" src="{versioned("app.mjs")}"></script></head><body><a class="skip" href="#main">Skip to content</a><header><a class="brand" href="{url()}">Spine Room Press<small>FICTIONAL BOOK DESIGN / 01</small></a><button class="menu" data-menu hidden aria-expanded="false" aria-controls="navigation">Menu</button><nav class="nav" data-nav id="navigation" aria-label="Primary">{links}</nav></header><main id="main" class="shell">{body}</main><footer><span>Imaginary books — no actual editions, sales or authors.</span><a href="{url("privacy/")}">Privacy &amp; provenance</a></footer></body></html>'''
 def mast(label,title,text):return f'<section class="mast"><span class="label">{E(label)}</span><h1>{E(title)}</h1><p>{E(text)}</p></section>'
 def cards():return '<div class="studies">'+''.join(f'<a class="study" href="{url("studies/"+p["id"]+"/")}">{img(p["id"],"Original fictional book jacket "+p["title"])}<div><span class="label">{E(p["number"])} / {E(p["kind"])}</span><h2>{E(p["title"])}</h2><p>{E(p["summary"])}</p></div></a>' for p in STUDIES)+'</div>'
 BOOKS=[('still',42,136,'#52604a'),('interval',64,224,'#763b36'),('salt',38,112,'#c9b86d'),('evening',76,272,'#33382d')]
@@ -22,7 +31,7 @@ def art(a):
  (a/'favicon.svg').write_text('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="#354332"/><path d="M13 12H26V54H13ZM31 18H43V54H31ZM48 8H55V54H48Z" fill="#dfd9bd"/></svg>\n')
 def build(out):
  out.mkdir(exist_ok=True,parents=True);a=out/'assets';art(a)
- for name in ['app.mjs','model.mjs','style.css']:shutil.copyfile(ROOT/'src'/name,a/name)
+ for name,data in ASSETS.items():(a/name).write_bytes(data)
  routes={}
  def put(r,title,desc,body,section='',missing=False):routes[r]=page(r,title,desc,body,section,missing)
  put('','A shelf of small worlds','Fictional independent book jacket catalogue and shelf bench.',f'<section class="hero"><div class="hero-copy"><span class="label">SPINE ROOM PRESS / IMAGINED COLLECTION</span><h1>A shelf of<br>small worlds.</h1><p>Four imagined editions. Original book jackets, quiet editorial notes and a shelf composing bench for arranging a fictional collection.</p><a class="action" href="{url("bench/")}">Compose a shelf →</a></div>{img("cover","Two original imagined book jackets on linen paper")}</section><section class="strip"><h2>Four imagined editions</h2><span>01—04 / STUDY COLLECTION</span></section>{cards()}','home')
