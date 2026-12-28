@@ -1,0 +1,2 @@
+# Contributing
+Propose a meaningful original design or functional correction. Describe the real behavior changed and relevant fixtures. Edit source and regenerate site, run the deterministic static checks, exhaustive pure model oracle, actual app synthetic check, loopback comparison and genuine existing Chrome fixture if available. Preserve fictional context and original provenance; no copied covers, source, real commerce, personal data, fake results or external forms. Document genuine limitations.
