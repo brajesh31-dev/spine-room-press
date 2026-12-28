@@ -17,5 +17,11 @@ try:
    with urlopen('http://127.0.0.1:'+str(server.server_port)+'/'+quote(route),timeout=4) as response:
     assert response.status==200 and hashlib.sha256(response.read()).digest()==hashlib.sha256(path.read_bytes()).digest()
    count+=1
- print('PASS',count,'generated files through actual loopback HTTP, byte identical.')
+ versioned=0
+ for name in ('style.css','app.mjs','model.mjs'):
+  path=site/'assets'/name;expected=path.read_bytes();version=hashlib.sha256(expected).hexdigest()
+  with urlopen('http://127.0.0.1:'+str(server.server_port)+'/assets/'+name+'?v='+version,timeout=4) as response:
+   assert response.status==200 and response.read()==expected
+  versioned+=1
+ print('PASS',count,'generated files plus',versioned,'content-versioned asset URLs through actual loopback HTTP, byte identical.')
 finally:server.shutdown();server.server_close();t.join()
