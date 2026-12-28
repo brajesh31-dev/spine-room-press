@@ -40,6 +40,20 @@ bench=(SITE/'bench/index.html').read_text()
 for item in ['id="volume"','id="capacity"','data-add','data-remove','data-earlier','data-later','data-boundary','data-shelf','data-used','data-remaining','data-overflow','data-pages','data-count']:
  assert item in bench
 assert bench.count('data-row="')==4 and bench.count('data-spine="')==4
+class Receipts(HTMLParser):
+ def __init__(self):super().__init__();self.metrics={k:[] for k in ['used','remaining','overflow','count','pages']};self.boundary=[]
+ def handle_starttag(self,tag,attrs):
+  a=dict(attrs)
+  for key in self.metrics:
+   if 'data-'+key in a:self.metrics[key].append(tag)
+  if 'data-boundary' in a:self.boundary.append((tag,a.get('data-exceeded')))
+r=Receipts();r.feed(bench)
+assert all(tags==['strong'] for tags in r.metrics.values()),r.metrics
+assert r.boundary==[('line','false')]
+assert 'dataset.exceeded=String(m.overflow>0)' in (SITE/'assets/app.mjs').read_text()
+assert ".receipts strong[data-" in (SITE/'assets/app.mjs').read_text()
+assert '[data-boundary][data-exceeded=true]' in (SITE/'assets/style.css').read_text()
+
 
 app=(SITE/'assets/app.mjs').read_text();assert 'localStorage' not in app and 'sessionStorage' not in app
 assert {x.text for x in ET.parse(SITE/'sitemap.xml').findall('.//{http://www.sitemaps.org/schemas/sitemap/0.9}loc')}==set(canonical)
