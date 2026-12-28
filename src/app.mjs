@@ -9,10 +9,10 @@ if(bench){
   input.value=state.selected;size.value=String(state.capacity);$('[data-capacity-value]').textContent=state.capacity+' u';
   addButton.disabled=index>=0;removeButton.disabled=index<0;earlier.disabled=index<=0;later.disabled=index<0||index===state.order.length-1;
   for(const [i,group] of groups.entries()){const v=VOLUMES[i],item=m.items.find(x=>x.id===v.id);group.dataset.active=String(!!item);group.dataset.selected=String(state.selected===v.id);if(item){group.setAttribute('transform','translate('+(20+item.start*scale)+' 0)');group.querySelector('rect').setAttribute('width',String(v.width*scale));group.querySelector('text').setAttribute('x',String(v.width*scale/2))}}
-  const cap=20+state.capacity*scale;$('[data-boundary]').setAttribute('x1',String(cap));$('[data-boundary]').setAttribute('x2',String(cap));$('[data-shelf]').setAttribute('width',String(state.capacity*scale));$('[data-boundary]').dataset.overflow=String(m.overflow>0);
+  const cap=20+state.capacity*scale;$('[data-boundary]').setAttribute('x1',String(cap));$('[data-boundary]').setAttribute('x2',String(cap));$('[data-shelf]').setAttribute('width',String(state.capacity*scale));$('[data-boundary]').dataset.exceeded=String(m.overflow>0);
   for(const [i,row] of rows.entries()){const v=VOLUMES[i],item=m.items.find(x=>x.id===v.id);row.hidden=!item;row.dataset.selected=String(state.selected===v.id);if(item)row.querySelector('[data-number]').textContent=String(state.order.indexOf(v.id)+1).padStart(2,'0')}
   for(const id of state.order)list.append(rows[VOLUMES.findIndex(v=>v.id===id)]);
-  for(const [key,value] of Object.entries({used:m.used,remaining:m.remaining,overflow:m.overflow,pages:m.pages,count:m.count}))$('[data-'+key+']').textContent=String(value);
+  for(const [key,value] of Object.entries({used:m.used,remaining:m.remaining,overflow:m.overflow,pages:m.pages,count:m.count}))$('.receipts strong[data-'+key+']').textContent=String(value);
   $('[data-summary]').textContent=m.count===0?'Empty shelf. Choose a volume and add it.':m.overflow?'Capacity exceeded by '+m.overflow+' units. Remove a volume or increase capacity.':'All '+m.count+' volumes fit with '+m.remaining+' units remaining.';
  }
  function update(next,message){state=next;render();status.textContent=message}
